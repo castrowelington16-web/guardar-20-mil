@@ -11,6 +11,7 @@ header{color:#fff;padding:32px 18px 6px;text-align:center}
 h1{margin:14px 0 4px;font-size:34px;line-height:1.1}.sub{opacity:.92}
 .goals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 14px 4px}
 .goals button{padding:14px 2px;border:1.5px solid rgba(255,255,255,.45);border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:15px}
+.goals button.doneGoal{background:#0a7846;color:#fff;border-color:#2ecc71}
 .goals button.sel{background:#ffe66d;color:#062e1d;border-color:#ffe66d;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .card{background:#fff;margin:16px 14px;border-radius:26px;padding:22px;box-shadow:0 20px 45px rgba(0,0,0,.28);text-align:center}
 .label{font-size:13px;letter-spacing:1.5px;color:#0a7846;font-weight:800}
@@ -27,7 +28,7 @@ main{padding:4px 14px 115px}h2{text-align:center;color:#062e1d;font-size:20px}
 <header><span class="badge">✨ DESAFIOS DE POUPANÇA ✨</span><h1>💰 Guardar<br>Dinheiro</h1>
 <div class="sub">Todos começando com só R$ 0,10<br>e aumentando R$ 0,40 por depósito</div>
 <div class="goals" id="goals"></div></header>
-<section class="card"><div class="label" id="label">DESAFIO</div><div class="total" id="total">R$ 0,00</div>
+<section class="card"><div id="doneBanner" style="display:none;background:linear-gradient(135deg,#ffe66d,#ffb703);color:#5b4300;font-weight:900;border-radius:16px;padding:14px;margin-bottom:14px;font-size:19px">🏆 DESAFIO CONCLUÍDO! 🎉</div><div class="label" id="label">DESAFIO</div><div class="total" id="total">R$ 0,00</div>
 <div class="bar"><i id="bar"></i></div><div id="pct" style="margin-top:8px;color:#567"></div>
 <div class="stats"><div class="stat"><b id="count"></b><span>depósitos</span></div>
 <div class="stat"><b id="left"></b><span>ainda falta</span></div>
@@ -42,13 +43,15 @@ const fmtGoal=g=>g>=1000?'R$ '+(g/1000)+' mil':'R$ '+g;
 let vals=[],done=new Set();
 GOALS.forEach(g=>{let b=document.createElement('button');b.textContent=fmtGoal(g);b.dataset.g=g;
 b.onclick=()=>{goal=g;localStorage.setItem('desafioAtual',g);load()};goals.appendChild(b)});
+function goalDone(g){let v=makeVals(g);let saved=localStorage.getItem('desafio-'+g);if(saved===null&&g===20000)saved=localStorage.getItem('guardar20mil');let d=new Set(JSON.parse(saved||'[]'));return d.size>=v.length}
+function refreshGoals(){[...goals.children].forEach(b=>{let g=+b.dataset.g;let doneG=goalDone(g);b.textContent=(doneG?'✅ ':'')+fmtGoal(g);b.className=(g===goal?'sel':'')+(doneG?' doneGoal':'')})}
 function makeVals(g){let a=[],s=0,i=0;while(s<g*100){let v=10+i*40;a.push(v);s+=v;i++}return a}
 function key(){return 'desafio-'+goal}
 function load(){vals=makeVals(goal);
 let saved=localStorage.getItem(key());
 if(saved===null&&goal===20000)saved=localStorage.getItem('guardar20mil');
 done=new Set(JSON.parse(saved||'[]'));
-[...goals.children].forEach(b=>b.className=+b.dataset.g===goal?'sel':'');
+refreshGoals();
 grid.innerHTML='';
 vals.forEach((v,i)=>{let b=document.createElement('button');b.textContent=(v/100).toFixed(2).replace('.',',');
 b.onclick=()=>{done.has(i)?done.delete(i):done.add(i);save()};grid.appendChild(b)});
@@ -63,6 +66,9 @@ total.textContent=fmt(sum);bar.style.width=Math.min(100,sum/final*100)+'%';
 pct.textContent=(sum/final*100).toFixed(1).replace('.',',')+'% • total final '+fmt(final);
 count.textContent=done.size+' de '+vals.length;left.textContent=fmt(Math.max(0,final-sum));
 let n=vals.findIndex((v,i)=>!done.has(i));next.textContent=n<0?'🏆':fmt(vals[n]);
-nextbtn.textContent=n<0?'🏆 DESAFIO COMPLETO! '+fmt(final):'✅ Guardei '+fmt(vals[n])+' — marcar';}
+nextbtn.textContent=n<0?'🏆 DESAFIO CONCLUÍDO! '+fmt(final):'✅ Guardei '+fmt(vals[n])+' — marcar';
+doneBanner.style.display=n<0?'block':'none';
+if(n<0)label.textContent='✅ DESAFIO '+fmtGoal(goal).toUpperCase()+' CONCLUÍDO';
+refreshGoals();}
 load();
 </script></body></html>
