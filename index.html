@@ -3,22 +3,48 @@
 <title>Guardar 20 Mil</title>
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Guardar 20 Mil">
-<meta name="theme-color" content="#0a7846">
-<style>body{font-family:-apple-system,sans-serif;margin:0;background:#f2f7f3;color:#123}header{background:#0a7846;color:#fff;padding:22px 16px;text-align:center}h1{margin:0;font-size:28px}.total{font-size:38px;font-weight:800;margin:10px}.bar{height:16px;background:#ffffff55;border-radius:99px;overflow:hidden;margin:12px}.bar i{display:block;height:100%;background:#ffe66d;width:0}main{padding:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}button{padding:13px 2px;border:1px solid #bcd8c6;border-radius:10px;background:#fff;font-size:15px}button.done{background:#0a7846;color:#fff;text-decoration:line-through;font-weight:700}.info{display:flex;justify-content:space-around;text-align:center;margin:8px}small{opacity:.85}</style></head>
-<body><header><h1>💰 Guardar 20 Mil em 2027</h1><div class="total" id="total">R$ 0,00</div><small id="sub"></small><div class="bar"><i id="bar"></i></div><div class="info"><span id="count"></span><span id="left"></span><span id="next"></span></div></header>
-<main><p style="text-align:center">Toque no valor quando guardar 👇</p><div class="grid" id="grid"></div></main>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#062e1d">
+<style>
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;margin:0;background:radial-gradient(900px 500px at 80% -10%,#1d9e62,transparent),linear-gradient(180deg,#062e1d,#0a4a2d 45%,#f4f8f2 45.2%);color:#123;min-height:100vh}
+header{color:#fff;padding:34px 18px 10px;text-align:center}
+.badge{display:inline-block;background:#ffe66d;color:#5b4300;font-weight:800;padding:6px 14px;border-radius:99px;font-size:13px;letter-spacing:.5px}
+h1{margin:14px 0 4px;font-size:34px;line-height:1.1}.sub{opacity:.9}
+.card{background:rgba(255,255,255,.96);margin:18px 14px;border-radius:26px;padding:22px;box-shadow:0 20px 45px rgba(0,0,0,.28);text-align:center}
+.label{font-size:13px;letter-spacing:1.5px;color:#0a7846;font-weight:800}
+.total{font-size:46px;font-weight:900;color:#062e1d;margin:6px 0}
+.bar{height:18px;background:#e2efe6;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a7846,#2ecc71,#ffe66d);border-radius:99px;transition:width .5s}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}.stat{background:#f0f7f2;border-radius:16px;padding:12px 4px}.stat b{display:block;font-size:17px;color:#062e1d}.stat span{font-size:12px;color:#567}
+main{padding:4px 14px 110px}h2{text-align:center;color:#062e1d}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+button{padding:14px 2px;border:1.5px solid #cfe5d6;border-radius:14px;background:#fff;font-size:15px;font-weight:600;box-shadow:0 3px 8px rgba(6,46,29,.07);transition:.15s}
+button:active{transform:scale(.93)}
+button.done{background:linear-gradient(135deg,#0a7846,#2ecc71);color:#fff;border-color:transparent;text-decoration:line-through;font-weight:800}
+.nextbtn{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));background:linear-gradient(135deg,#0a7846,#2ecc71);color:#fff;border:0;border-radius:20px;padding:19px;font-size:19px;font-weight:900;box-shadow:0 14px 30px rgba(10,120,70,.45)}
+</style></head><body>
+<header><span class="badge">✨ DESAFIO 2027 ✨</span><h1>💰 Guardar<br>20 Mil</h1><div class="sub">Começando com só 10 centavos</div></header>
+<section class="card"><div class="label">VOCÊ JÁ GUARDOU</div><div class="total" id="total">R$ 0,00</div>
+<div class="bar"><i id="bar"></i></div><div id="pct" style="margin-top:8px;color:#567"></div>
+<div class="stats"><div class="stat"><b id="count">0</b><span>depósitos</span></div>
+<div class="stat"><b id="left">R$ 20.066,10</b><span>ainda falta</span></div>
+<div class="stat"><b id="next">R$ 0,10</b><span>próximo valor</span></div></div></section>
+<main><h2>Toque no valor que você guardou 👇</h2><div class="grid" id="grid"></div></main>
+<button class="nextbtn" id="nextbtn"></button>
 <script>
 const vals=Array.from({length:317},(_,i)=>Math.round((0.10+i*0.40)*100));
 let done=new Set(JSON.parse(localStorage.getItem('guardar20mil')||'[]'));
 const fmt=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const grid=document.getElementById('grid');
-vals.forEach((v,i)=>{let b=document.createElement('button');b.textContent=(v/100).toFixed(2).replace('.',',');b.onclick=()=>{done.has(i)?done.delete(i):done.add(i);save()};grid.appendChild(b)});
+vals.forEach((v,i)=>{let b=document.createElement('button');b.textContent=(v/100).toFixed(2).replace('.',',');
+b.onclick=()=>{done.has(i)?done.delete(i):done.add(i);save()};grid.appendChild(b)});
+nextbtn.onclick=()=>{let n=vals.findIndex((v,i)=>!done.has(i));if(n>=0){done.add(n);save();grid.children[n].scrollIntoView({behavior:'smooth',block:'center'})}};
 function save(){localStorage.setItem('guardar20mil',JSON.stringify([...done]));render()}
 function render(){let sum=[...done].reduce((s,i)=>s+vals[i],0),goal=vals.reduce((a,b)=>a+b,0);
 [...grid.children].forEach((b,i)=>b.className=done.has(i)?'done':'');
-total.textContent=fmt(sum);sub.textContent='de '+fmt(goal)+' guardados';
-bar.style.width=(sum/goal*100)+'%';count.textContent=done.size+' depósitos';
-left.textContent='Falta '+fmt(goal-sum);
-let n=vals.findIndex((v,i)=>!done.has(i));next.textContent=n<0?'Meta batida! 🏆':'Próximo: '+fmt(vals[n]);}
+total.textContent=fmt(sum);bar.style.width=(sum/goal*100)+'%';
+pct.textContent=(sum/goal*100).toFixed(1).replace('.',',')+'% da meta de '+fmt(goal);
+count.textContent=done.size+' de 317';left.textContent=fmt(goal-sum);
+let n=vals.findIndex((v,i)=>!done.has(i));
+next.textContent=n<0?'🏆':fmt(vals[n]);
+nextbtn.textContent=n<0?'🏆 META BATIDA! '+fmt(goal):'✅ Guardei '+fmt(vals[n])+' — marcar';}
 render();
 </script></body></html>
