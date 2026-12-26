@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guardar 20 Mil</title>
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Guardar 20 Mil">
+<meta name="theme-color" content="#0a7846">
+<style>body{font-family:-apple-system,sans-serif;margin:0;background:#f2f7f3;color:#123}header{background:#0a7846;color:#fff;padding:22px 16px;text-align:center}h1{margin:0;font-size:28px}.total{font-size:38px;font-weight:800;margin:10px}.bar{height:16px;background:#ffffff55;border-radius:99px;overflow:hidden;margin:12px}.bar i{display:block;height:100%;background:#ffe66d;width:0}main{padding:12px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}button{padding:13px 2px;border:1px solid #bcd8c6;border-radius:10px;background:#fff;font-size:15px}button.done{background:#0a7846;color:#fff;text-decoration:line-through;font-weight:700}.info{display:flex;justify-content:space-around;text-align:center;margin:8px}small{opacity:.85}</style></head>
+<body><header><h1>💰 Guardar 20 Mil em 2027</h1><div class="total" id="total">R$ 0,00</div><small id="sub"></small><div class="bar"><i id="bar"></i></div><div class="info"><span id="count"></span><span id="left"></span><span id="next"></span></div></header>
+<main><p style="text-align:center">Toque no valor quando guardar 👇</p><div class="grid" id="grid"></div></main>
+<script>
+const vals=Array.from({length:317},(_,i)=>Math.round((0.10+i*0.40)*100));
+let done=new Set(JSON.parse(localStorage.getItem('guardar20mil')||'[]'));
+const fmt=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const grid=document.getElementById('grid');
+vals.forEach((v,i)=>{let b=document.createElement('button');b.textContent=(v/100).toFixed(2).replace('.',',');b.onclick=()=>{done.has(i)?done.delete(i):done.add(i);save()};grid.appendChild(b)});
+function save(){localStorage.setItem('guardar20mil',JSON.stringify([...done]));render()}
+function render(){let sum=[...done].reduce((s,i)=>s+vals[i],0),goal=vals.reduce((a,b)=>a+b,0);
+[...grid.children].forEach((b,i)=>b.className=done.has(i)?'done':'');
+total.textContent=fmt(sum);sub.textContent='de '+fmt(goal)+' guardados';
+bar.style.width=(sum/goal*100)+'%';count.textContent=done.size+' depósitos';
+left.textContent='Falta '+fmt(goal-sum);
+let n=vals.findIndex((v,i)=>!done.has(i));next.textContent=n<0?'Meta batida! 🏆':'Próximo: '+fmt(vals[n]);}
+render();
+</script></body></html>
